@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SilvioLinux — leve, rápido e minimalista para hardware muito antigo</title>
+  <meta name="description" content="SilvioLinux: distro Linux pequena, muito leve e rápida, com edições baseadas em Arch, Debian, LFS e BusyBox para arquiteturas antigas." />
+  <link rel="icon" href='data:image/svg+xml;utf8,
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="12" fill="%231a2234"/>
+      <path d="M16 42q6 6 16 6 14 0 16-10-2 4-12 4-14 0-18-8 2-12 20-12 8 0 14 4Q46 12 32 12q-12 0-18 6-6 6-6 14 2 6 8 10Z" fill="%23ffffff"/>
+      <text x="32" y="38" font-family="monospace" font-size="22" text-anchor="middle" fill="%23a3d5ff">SL</text>
+    </svg>' />
+  <style>
+    :root{
+      --bg:#0f1420;         /* fundo escuro, alto contraste */
+      --surface:#131b2c;    /* cartões */
+      --surface-2:#0c1120;  /* header/footer */
+      --text:#e8f1ff;       /* texto principal */
+      --muted:#a9b7d0;      /* texto secundário */
+      --brand:#2f89ff;      /* azul da marca */
+      --accent:#59ffa8;     /* verde sutil para destaques */
+      --chip:#1b2540;       /* chips/pílulas */
+      --border:#223155;     /* divisórias */
+      --shadow: 0 10px 30px rgba(2,12,33,.35);
+      --radius: 18px;
+      --radius-lg: 26px;
+      --max: 1200px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Inter,"Noto Sans",sans-serif}
+    a{color:var(--accent);text-decoration:none}
+    a:hover{opacity:.9}
+    img{max-width:100%;display:block}
+    .wrap{max-width:var(--max);margin:auto;padding:0 16px}
+
+    /* Header */
+    header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,var(--surface-2),rgba(19,27,44,.75));backdrop-filter:saturate(140%) blur(8px);border-bottom:1px solid var(--border)}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:40px;height:40px;border-radius:12px;background:#1a2234;display:grid;place-items:center;box-shadow:var(--shadow)}
+    .logo svg{width:26px;height:26px}
+    .wordmark{font-weight:700;letter-spacing:.3px}
+    nav ul{display:flex;flex-wrap:wrap;gap:8px 14px;list-style:none;margin:0;padding:0}
+    nav a{padding:10px 14px;background:transparent;border:1px solid transparent;border-radius:999px;color:var(--text)}
+    nav a:hover, nav a:focus{border-color:var(--border);background:rgba(47,137,255,.08)}
+
+    /* Hero */
+    .hero{padding:64px 0 28px;background:radial-gradient(1200px 500px at 70% -10%, rgba(47,137,255,.22), transparent 60%),
+                         radial-gradient(900px 400px at 10% -10%, rgba(89,255,168,.18), transparent 50%)}
+    .hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}
+    .badge{display:inline-flex;gap:8px;align-items:center;padding:6px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--border);color:var(--muted);font-size:12px}
+    .title{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:14px 0}
+    .subtitle{color:var(--muted);font-size:18px}
+    .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+    .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 18px;border-radius:14px;border:1px solid var(--border);background:linear-gradient(180deg,#1a2440,#121a2f);box-shadow:var(--shadow);color:var(--text);font-weight:600}
+    .btn:hover{transform:translateY(-1px)}
+    .ghost{background:transparent}
+    .hero-card{background:linear-gradient(180deg,var(--surface),#0f162b);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;box-shadow:var(--shadow)}
+    .hero-card h3{margin:0 0 8px}
+    .tags{display:flex;flex-wrap:wrap;gap:8px}
+    .tag{padding:6px 10px;border:1px solid var(--border);background:var(--chip);border-radius:999px;color:var(--muted);font-size:12px}
+
+    /* Sections */
+    section{padding:56px 0;border-top:1px solid var(--border)}
+    h2{font-size:clamp(22px,3.8vw,32px);margin:0 0 18px}
+    p.lead{color:var(--muted);max-width:70ch}
+
+    /* Cards grid */
+    .grid{display:grid;gap:18px}
+    @media (min-width: 860px){.grid{grid-template-columns:repeat(12,1fr)}}
+    .card{grid-column:span 12;background:linear-gradient(180deg,var(--surface),#0f162b);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+    .card h3{margin:0 0 6px}
+    .card .meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+    .meta .pill{font-size:12px;padding:6px 10px;background:var(--chip);border:1px solid var(--border);border-radius:999px;color:var(--muted)}
+    .card .row{display:flex;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:14px}
+    .card .row b{color:var(--text)}
+    .card .actions{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}
+    .card .btn.sm{padding:10px 12px;border-radius:12px;font-weight:600}
+
+    /* Two-column text */
+    .cols{display:grid;gap:18px}
+    @media (min-width: 860px){.cols{grid-template-columns:1fr 1fr}}
+
+    /* Footer */
+    footer{padding:28px 0;background:var(--surface-2);border-top:1px solid var(--border);color:var(--muted)}
+    .foot{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+
+    /* Helpers */
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .center{text-align:center}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="26" height="26" role="img" aria-label="Logo SL">
+            <rect width="64" height="64" rx="12" fill="#1a2234"></rect>
+            <text x="32" y="40" text-anchor="middle" font-family="monospace" font-size="30" fill="#a3d5ff">SL</text>
+          </svg>
+        </div>
+        <span class="wordmark">SilvioLinux</span>
+      </div>
+      <nav aria-label="Navegação principal">
+        <ul>
+          <li><a href="#casa">Casa</a></li>
+          <li><a href="#baixar">Baixar</a></li>
+          <li><a href="#wiki">Wiki</a></li>
+          <li><a href="#forum">Fórum & Comunidade</a></li>
+          <li><a href="#docs">Documentação</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="casa" class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="badge" aria-label="Leve e rápido">
+          <span>⚡</span>
+          <span>Pequeno · Muito leve · Rápido · Minimalista</span>
+        </span>
+        <h1 class="title">SilvioLinux</h1>
+        <p class="subtitle">Uma família de edições pensadas para hardware <b>muito antigo</b>: do i686 ao m68k, do OpenBox ao FluxBox e TDE, com boot via GRUB ou U‑Boot e instaladores gráficos ou Ncurses.</p>
+        <div class="cta">
+          <a class="btn" href="#baixar">⬇️ Baixar agora</a>
+          <a class="btn ghost" href="#docs">📖 Ler documentação</a>
+        </div>
+      </div>
+      <aside class="hero-card" aria-labelledby="hero-card-title">
+        <h3 id="hero-card-title">Bases suportadas</h3>
+        <div class="tags" role="list">
+          <span class="tag" role="listitem">Arch Linux</span>
+          <span class="tag" role="listitem">Debian</span>
+          <span class="tag" role="listitem">LFS (Linux From Scratch)</span>
+          <span class="tag" role="listitem">BusyBox</span>
+        </div>
+        <p style="margin-top:12px;color:var(--muted)">Sem JavaScript pesado. Site feito em <b>HTML + CSS puro</b>.</p>
+      </aside>
+    </div>
+  </main>
+
+  <section id="baixar">
+    <div class="wrap">
+      <h2>Baixar</h2>
+      <p class="lead">Escolha a edição ideal para sua máquina. Todos os downloads usam imagens enxutas e focadas em desempenho.</p>
+
+      <div class="grid" aria-label="Edições para download">
+        <!-- ARCH -->
+        <article class="card" style="--col:12" aria-labelledby="arch-title">
+          <h3 id="arch-title">Base Arch Linux — 64‑bits — Edição <b>Lite</b> (OpenBox)</h3>
+          <div class="meta">
+            <span class="pill">Bootloader: GRUB</span>
+            <span class="pill">Instalador: Calamares</span>
+            <span class="pill">Gerenciador de pacotes: PACMAN</span>
+            <span class="pill">Navegador: Brave Browser</span>
+          </div>
+          <div class="row">
+            <span>Window Manager: <b>OpenBox</b></span>
+            <span>Arquitetura: <b>x86_64</b></span>
+          </div>
+          <div class="actions">
+            <a class="btn sm" href="#">Baixar ISO</a>
+            <a class="btn sm ghost" href="#docs">Notas da versão</a>
+          </div>
+        </article>
+
+        <!-- DEBIAN -->
+        <article class="card" aria-labelledby="deb-title">
+          <h3 id="deb-title">Base Debian — 64‑bits & PPC64 — Edição <b>Extreme Lite</b> (BSPWM)</h3>
+          <div class="meta">
+            <span class="pill">Bootloader: GRUB</span>
+            <span class="pill">Instalador: Calamares</span>
+            <span class="pill">Gerenciador: APT</span>
+            <span class="pill">Navegador: Brave Browser</span>
+          </div>
+          <div class="row">
+            <span>WM: <b>BSPWM</b></span>
+            <span>Arquiteturas: <b>x86_64, ppc64</b></span>
+          </div>
+          <div class="actions">
+            <a class="btn sm" href="#">Baixar ISO x86_64</a>
+            <a class="btn sm" href="#">Baixar ISO ppc64</a>
+            <a class="btn sm ghost" href="#docs">Notas da versão</a>
+          </div>
+        </article>
+
+        <!-- LFS -->
+        <article class="card" aria-labelledby="lfs-title">
+          <h3 id="lfs-title">Base LFS Linux From Scratch — 32‑bits i686 e 64-Bits x86_64 — Edições Cinnamon / XFCE / FluxBox / OpenBox / TDE</h3>
+          <div class="meta">
+            <span class="pill">Bootloader: GRUB</span>
+            <span class="pill">Instalador: FluxBox/OpenBox/TDE Ncurses (modo texto) install e XFCE/Cinnamon Calamares (Gráfico) SilvioLinux-Calamares</span>
+            <span class="pill">Gerenciador: Scratchpkg</span>
+            <span class="pill">Navegador: Basilisk Browser</span>
+          </div>
+          <div class="row">
+            <span>Edições: <b>Developer (Cinnamon)</b>, <b>Lite (XFCE)</b>, <b>Extreme Lite (FluxBox)</b>, <b>Ultra Lite (OpenBox)</b>, <b>Super Ultra Lite (Trinity Desktop TDE)</b></span>
+            <span>Arquitetura: <b>i686 e x86_64</b></span>
+          </div>
+          <div class="actions">
+            <a class="btn sm" href="#">Baixar 64-Bits x86_64 Cinnamon</a>
+            <a class="btn sm" href="#">Baixar 32-Bits i686 XFCE</a>
+            <a class="btn sm" href="#">Baixar 32-Bits i686 Full FluxBox</a>
+            <a class="btn sm" href="#">Baixar 32-Bits i686 Full OpenBox</a>
+            <a class="btn sm" href="#">Baixar 32-Bits i686 Minimal OpenBox</a>
+            <a class="btn sm" href="#">Baixar 32-Bits i686 TDE</a>
+            <a class="btn sm ghost" href="#docs">Guia de instalação</a>
+          </div>
+        </article>
+
+        <!-- BUSYBOX -->
+        <article class="card" aria-labelledby="busy-title">
+          <h3 id="busy-title">Base BusyBox — m68k — Edição <b>Super Nano Lite</b> (EvilWM)</h3>
+          <div class="meta">
+            <span class="pill">Bootloader: U‑Boot</span>
+            <span class="pill">Instalador: Ncurses (modo texto)</span>
+            <span class="pill">Alvo: Macintosh SE/30 · Motorola 68030</span>
+            <span class="pill">Gerenciador: Silviopkg</span>
+            <span class="pill">Navegador: Luakit</span>
+          </div>
+          <div class="row">
+            <span>WM: <b>EvilWM</b></span>
+            <span>Arquitetura: <b>m68k</b></span>
+          </div>
+          <div class="actions">
+            <a class="btn sm" href="#">Baixar imagem</a>
+            <a class="btn sm ghost" href="#docs">Guia de instalação SE/30</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="wiki">
+    <div class="wrap">
+      <h2>Wiki</h2>
+      <div class="cols">
+        <div class="card">
+          <h3>Comece por aqui</h3>
+          <ul>
+            <li>Visão geral das edições</li>
+            <li>Requisitos mínimos por arquitetura</li>
+            <li>Como gravar a imagem (USB / disquete)</li>
+            <li>Guia rápido de pós-instalação</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Tutoriais</h3>
+          <ul>
+            <li>Configurar OpenBox / FluxBox / BSPWM</li>
+            <li>Rede em hardware antigo (m68k, i686)</li>
+            <li>Silviopkg & Scratchpkg: uso básico</li>
+            <li>U‑Boot e GRUB: dicas e recuperação</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="forum">
+    <div class="wrap">
+      <h2>Fórum & Comunidade</h2>
+      <p class="lead">Participe, tire dúvidas e compartilhe resultados no nosso fórum.</p>
+      <div class="card center">
+        <p><a class="btn" href="https://silvionetoesbrasil.forumeiros.com/" target="_blank" rel="noopener">Entrar no Fórum</a></p>
+        <p class="muted">Link externo para silvionetoesbrasil.forumeiros.com</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="docs">
+    <div class="wrap">
+      <h2>Documentação</h2>
+      <div class="cols">
+        <article class="card">
+          <h3>Instalação</h3>
+          <ol>
+            <li>Baixe a imagem da sua edição em <a href="#baixar">Baixar</a>.</li>
+            <li>Grave em USB/SD (ou mídia compatível) usando <code>dd</code> ou utilitário de sua preferência.</li>
+            <li>Inicie pelo USB e siga o instalador (<b>Calamares</b> nas bases Arch/Debian; <b>Ncurses</b> em LFS/BusyBox).</li>
+          </ol>
+        </article>
+        <article class="card">
+          <h3>Ambientes & Pacotes</h3>
+          <ul>
+            <li><b>OpenBox</b> (leve e customizável), <b>FluxBox</b> (ultraleve), <b>BSPWM</b> (tiling) e <b>TDE</b> (clássico).</li>
+            <li>Gerenciadores: <b>PACMAN</b> (Arch), <b>APT</b> (Debian), <b>Scratchpkg</b> (LFS) e <b>Silviopkg</b> (BusyBox).</li>
+            <li>Navegadores: <b>Basilisk</b>, <b>Brave</b>, <b>Luakit</b>.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <h3>Requisitos mínimos sugeridos</h3>
+        <ul>
+          <li><b>Arch Lite 64-Bits (x86_64):</b> 512 MB RAM, CPU Core2Duo 1.8 GHz 64‑bits, 8 GB disco IDE ou SATA</li>
+          <li><b>Debian Extreme Lite 64-Bits (x86_64/ppc64):</b> 256 MB RAM, CPU Core2Duo 1.6 GHz 64‑bits/PPC64, 4 GB disco IDE ou SATA</li>
+          <li><b>LFS 64-Bits x86_64 (Cinnamon):</b> 2 GB RAM, CPU Core2Duo ou AMD de 1.6GHz x86_64, 20 GB disco SATA</li>
+          <li><b>LFS 32-Bits i686 (FluxBox/OpenBox/TDE) Full:</b> 128 MB RAM, CPU Pentium-MMX ou AMD de 233 MHz i686, 2 GB disco IDE</li>
+          <li><b>LFS 32-Bits i686 (OpenBox) Minimal:</b> 16 MB RAM, CPU Pentium Clássico ou AMD de 60 MHz i686, 500 MB disco IDE</li>
+          <li><b>LFS 32-Bits i686 (XFCE):</b> 512 MB RAM, CPU Pentium 3 ou AMD de 600 MHz i686, 4 GB disco IDE</li>
+          <li><b>BusyBox m68k (EvilWM, Macintosh SE/30):</b> 4 MB RAM, Motorola 68030 25 MHz, 10 MB de Disco SCSI</li>
+        </ul>
+        <h3>Requisitos Recomendados sugeridos</h3>
+        <ul>
+          <li><b>Arch Lite 64-Bits (x86_64):</b> 768 MB RAM, CPU Core2Duo 2.4 GHz 64‑bits, 16 GB disco IDE ou SATA ou Mais</li>
+          <li><b>Debian Extreme Lite 64-Bits (x86_64/ppc64):</b> 512 MB RAM, CPU Core2Duo 1.8 GHz 64‑bits/PPC64, 8 GB disco IDE ou SATA ou Mais</li>
+          <li><b>LFS 64-Bits x86_64 (Cinnamon):</b> 4 GB RAM, CPU Core2Duo ou AMD de 1.8GHz 64-Bits, 25 GB disco SATA</li>
+          <li><b>LFS 32-Bits i686 (FluxBox/OpenBox/TDE) Full:</b> 256 MB RAM, CPU Pentium 2 ou AMD de 300 MHz i686, 4 GB disco IDE ou Mais</li>
+          <li><b>LFS 32-Bits i686 (OpenBox) Minimal:</b> 32 MB RAM, CPU Pentium Clássico ou AMD de 75 MHz i686, 800 MB disco IDE</li>
+          <li><b>LFS 32-Bits i686 (XFCE):</b> 768 MB RAM, CPU Pentium 3 ou AMD de 900 MHz i686, 8 GB disco IDE</li>
+          <li><b>BusyBox m68k (EvilWM, Macintosh SE/30):</b> 8 MB RAM, Motorola 68030 40 MHz, 16 MB de Disco SCSI</li>
+        </ul>
+        <h3>Requisitos de Desempenho sugeridos</h3>
+        <ul>
+          <li><b>Arch Lite 64-Bits (x86_64):</b> 1 GB RAM, CPU Core2Quad 2.8 GHz 64‑bits, 18 GB disco IDE ou SATA ou Mais</li>
+          <li><b>Debian Extreme Lite 64-Bits (x86_64/ppc64):</b> 768 MB RAM, CPU Core2Duo 2 GHz 64‑bits/PPC64, 16 GB disco IDE ou SATA ou Mais</li>
+          <li><b>LFS 64-Bits x86_64 (Cinnamon):</b> 8 GB RAM, CPU Core i3/i5/i7/i9 ou AMD Ryzen 3/5/7/9 de 3.6GHz 64-Bits, 30 GB disco SATA</li>
+          <li><b>LFS 32-Bits i686 (FluxBox/OpenBox/TDE) Full:</b> 512 MB RAM, CPU Pentium 3 ou AMD de 600 MHz i686, 8 GB disco IDE ou Mais</li>
+          <li><b>LFS 32-Bits i686 (OpenBox) Minimal:</b> 64 MB RAM, CPU Pentium Clássico ou AMD de 90 MHz i686, 1 GB disco IDE</li>
+          <li><b>LFS 32-Bits i686 (XFCE):</b> 1 GB RAM, CPU Pentium 3 ou AMD de 1 GHz i686, 16 GB disco IDE</li>
+          <li><b>BusyBox m68k (EvilWM, Macintosh SE/30):</b> 32 MB RAM, Motorola 68030 50 MHz, 20 MB de Disco SCSI</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap foot">
+      <div class="brand" aria-label="Logomarca SilvioLinux">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="26" height="26" role="img" aria-label="Logo SL">
+            <rect width="64" height="64" rx="12" fill="#1a2234"></rect>
+            <text x="32" y="40" text-anchor="middle" font-family="monospace" font-size="30" fill="#a3d5ff">SL</text>
+          </svg>
+        </div>
+        <strong class="wordmark">SilvioLinux</strong>
+      </div>
+      <small>© <span id="year">2025</span> SilvioLinux. HTML + CSS puros. Sem React, sem JS pesado.</small>
+    </div>
+  </footer>
+
+  <!-- Sem JS necessário. A linha abaixo apenas atualiza o ano em navegadores que permitem JS; se preferir ZERO JS, pode remover. -->
+  <script>try{document.getElementById('year').textContent=new Date().getFullYear()}catch(e){}</script>
+</body>
+</html>
+
